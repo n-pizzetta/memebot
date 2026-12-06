@@ -95,9 +95,14 @@ def holder_gate(pct):
     return f"top10_{pct:.0f}pct" if pct > C.MAX_TOP10_PCT else None
 
 
-def rugcheck_gate(summary):
+def rugcheck_gate(summary, error=None):
     if not summary or not isinstance(summary, dict):
-        return "rugcheck_unavailable"
+        # Fail closed in every case; `error` (journal only) says why RugCheck gave nothing.
+        if error:
+            return "rugcheck_unavailable:" + str(error)[:40]
+        if summary is None:
+            return "rugcheck_unavailable"
+        return "rugcheck_unavailable:" + ("empty" if isinstance(summary, dict) else "invalid")
     danger = [r for r in summary.get("risks") or []
               if str(r.get("level", "")).lower() == "danger"]
     if danger:

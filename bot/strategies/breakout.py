@@ -51,7 +51,7 @@ def _deep_check(p):
         if reason:
             return reason
         if C.USE_RUGCHECK:
-            return logic.rugcheck_gate(clients.rugcheck_summary(p["mint"]))
+            return logic.rugcheck_gate(*clients.rugcheck_report(p["mint"]))
         return None
     except Exception as e:
         status = getattr(getattr(e, "response", None), "status_code", None)
