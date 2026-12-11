@@ -98,11 +98,22 @@ def program_owned(token_accounts):
     return out
 
 
-def rugcheck_summary(mint):
+def rugcheck_report(mint):
+    """(summary, error). `error` names why RugCheck gave nothing (HTTP status, rate limit,
+    exception class), for the journal only; the caller still rejects the token."""
     try:
-        return _get(f"{C.RUGCHECK}/tokens/{mint}/report/summary", tries=2)
-    except Exception:
-        return None
+        return _get(f"{C.RUGCHECK}/tokens/{mint}/report/summary", tries=2), None
+    except Exception as e:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        if status:
+            return None, str(status)
+        if isinstance(e, RuntimeError) and str(e).startswith("rate limited"):
+            return None, "429"
+        return None, type(e).__name__
+
+
+def rugcheck_summary(mint):
+    return rugcheck_report(mint)[0]
 
 
 def yahoo_daily(symbol, start):
